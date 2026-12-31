@@ -9,8 +9,18 @@ export function createProductInDB(productData) {
   return productCollection().insertOne(productData);
 }
 
-export function getAllProductsFromDB() {
-  return productCollection().find().sort({ createdAt: -1 }).toArray();
+export function getApprovedProductsFromDB(filter = {}) {
+  return productCollection()
+    .find({ ...filter, status: "approved" }, { projection: { storageKey: 0 } })
+    .sort({ createdAt: -1 })
+    .toArray();
+}
+
+export function getApprovedProductByIdFromDB(id) {
+  return productCollection().findOne(
+    { _id: new ObjectId(id), status: "approved" },
+    { projection: { storageKey: 0 } }
+  );
 }
 
 export function getProductByIdFromDB(id) {
