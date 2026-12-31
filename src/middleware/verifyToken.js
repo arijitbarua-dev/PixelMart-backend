@@ -57,9 +57,13 @@ export async function verifyToken(req, res, next) {
       sessionEmail = payload.email || null;
     } else {
       // Fallback: support Better Auth opaque session token stored in MongoDB
+      const now = new Date();
       const sessionDoc = await getDB().collection("session").findOne({
         token,
-        expiresAt: { $gt: new Date() },
+        $or: [
+          { expiresAt: { $gt: now } },
+          { expiresAt: { $gt: now.toISOString() } },
+        ],
       });
 
       if (!sessionDoc) {
